@@ -42,6 +42,8 @@ The keyboard starts on the panel of the display that holds the window. Press Tab
 
 A preset's shortcut snaps the window on the display that already holds it.
 
+To use the display under the pointer instead, turn on **Use the display under the pointer** in Settings. Preset shortcuts then move the window to the display the pointer is on. The grid's keyboard also starts on that display, so the number keys, grid keys and Return move the window there.
+
 ## Presets
 
 A preset is a saved area, such as the left half of the display. A Full screen preset on ⌃⌥F is built in.
@@ -74,4 +76,5 @@ To open Settings, click the GridSnap icon in the menu bar and choose **Settings�
 | Theme | The colours and shapes of the panel. [Themes](themes.md) explains how to make your own. |
 | Show | Whether the panel shows the app's icon and name above the cells, the preset list under them, and the wider gaps that mark the halves, thirds and quarters |
 | Target | Whether GridSnap moves the focused window or the window under the cursor |
+| Display | Whether presets and the grid's keyboard use the display under the pointer or the display that holds the window |
 | Presets | Your presets. You can change a preset's grid key, name and shortcut in the table. To remove a preset, select it and click **−**. |

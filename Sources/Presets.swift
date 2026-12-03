@@ -64,7 +64,7 @@ func applyPreset(_ p: Preset) {
     cancelGrid()
     guard let win = pickTarget() else { return }
     if let o = axFrame(win) { lastSnap = (win, o.0, o.1) }
-    applyFrame(win, screenFrame(fraction: p.rect, on: screenOf(win)))
+    applyFrame(win, screenFrame(fraction: p.rect, on: presetScreen(for: win)))
     remember(win)
 }
 func alert(_ text: String) { let a = NSAlert(); a.messageText = text; a.runModal() }

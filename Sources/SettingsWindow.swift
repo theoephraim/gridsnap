@@ -160,7 +160,7 @@ func refreshThemes() {   // the folder can change behind our back, so the menu i
 }
 
 let prefs: NSWindow = {
-    let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 728), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 758), styleMask: [.titled, .closable], backing: .buffered, defer: false)
     w.title = "GridSnap Settings"
     w.isReleasedWhenClosed = false
     let caption = NSTextField(labelWithString: "Show grid:")
@@ -192,6 +192,12 @@ let prefs: NSWindow = {
     cursorRadio.frame = NSRect(x: 118, y: 302, width: 170, height: 20); cursorRadio.tag = 1
     cursorRadio.toolTip = "Snap whatever window is under the mouse when the shortcut is pressed."
     (defaults.bool(forKey: "underCursor") ? cursorRadio : focusedRadio).state = .on   // same action + superview = one radio group
+    let displayCaption = NSTextField(labelWithString: "Display:")
+    displayCaption.frame = NSRect(x: 20, y: 304, width: 90, height: 20); displayCaption.alignment = .right
+    let pointerCheck = NSButton(checkboxWithTitle: "Use the display under the pointer", target: nil, action: nil)
+    pointerCheck.frame = NSRect(x: 118, y: 304, width: 320, height: 20)
+    pointerCheck.toolTip = "Preset shortcuts, grid keys and Return move the window to the display the pointer is on, not the one it is on now."
+    pointerCheck.bind(.value, to: NSUserDefaultsController.shared, withKeyPath: "values.pointerScreen", options: nil)
     let presetsCaption = NSTextField(labelWithString: "Presets")
     presetsCaption.frame = NSRect(x: 20, y: 274, width: 200, height: 20); presetsCaption.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
     let scroll = NSScrollView(frame: NSRect(x: 20, y: 48, width: 420, height: 218))
@@ -208,7 +214,11 @@ let prefs: NSWindow = {
         + settingRow("Columns:", key: "cols", y: 596, min: 1, max: 24, step: 1)
         + settingRow("Rows:", key: "rows", y: 562, min: 1, max: 24, step: 1)
         + settingRow("Gap:", key: "gap", y: 528, min: 0, max: 64, step: 2, unit: "points")
-    for v in views { w.contentView?.addSubview(v) }
+    for v in views {
+        if v.frame.minY >= 290 { v.frame.origin.y += 30 }   // room for the Display row above Presets
+        w.contentView?.addSubview(v)
+    }
+    for v in [displayCaption, pointerCheck] { w.contentView?.addSubview(v) }
     NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: w, queue: nil) { _ in refreshThemes() }
     NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: nil) { _ in
         ShortcutButton.active?.cancelRecording(); NSApp.hide(nil)   // give focus back

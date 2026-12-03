@@ -319,7 +319,7 @@ func showGrid() {
     while grids.count > screens.count { let g = grids.removeLast(); g.clear(); g.panel.orderOut(nil); spare.append(g) }
     let frame = original.map { NSRect(x: $0.0.x, y: top - $0.0.y - $0.1.height, width: $0.1.width, height: $0.1.height) }
     let home = frame.flatMap { r in screens.first { NSMouseInRect(NSPoint(x: r.midX, y: r.midY), $0.frame, false) } }   // this display's grid outlines the window and takes the keyboard
-    let keyFrame = (home ?? screenUnderCursor()).frame
+    let keyFrame = (defaults.bool(forKey: "pointerScreen") ? screenUnderCursor() : home ?? screenUnderCursor()).frame   // the keyboard starts on the pointer's display when set
     var key = grids[0]
     for (g, s) in zip(grids, screens) {
         g.screen = s; g.list = list; g.showsHeader = header; g.clear()
@@ -349,6 +349,9 @@ func showGrid() {
         if lay.shadow { g.panel.display(); g.panel.invalidateShadow() }
     }
     gridActive = true
+    if let src = selected, src !== key, defaults.bool(forKey: "pointerScreen") {   // carry the window's outline over, so Return moves it to the pointer's display
+        key.start = src.start; key.end = src.end; key.pending = true; key.claim()
+    }
     grids.forEach { $0.needsDisplay = true }
     key.panel.makeKeyAndOrderFront(nil)
     key.panel.makeFirstResponder(key)

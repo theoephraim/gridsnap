@@ -55,6 +55,8 @@ private func axHit(_ p: CGPoint) -> AXUIElement? {
 func pickTarget() -> AXUIElement? { (defaults.bool(forKey: "underCursor") ? windowUnderCursor() : nil) ?? focusedWindow() }
 func pidOf(_ win: AXUIElement) -> pid_t { var pid: pid_t = 0; AXUIElementGetPid(win, &pid); return pid }
 func appOf(_ win: AXUIElement) -> NSRunningApplication? { NSRunningApplication(processIdentifier: pidOf(win)) }
+// where presets and the grid's keyboard act: the display under the pointer, or the one holding the window
+func presetScreen(for win: AXUIElement) -> NSScreen { defaults.bool(forKey: "pointerScreen") ? screenUnderCursor() : screenOf(win) }
 func screenUnderCursor() -> NSScreen { NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? .main! }
 
 func axSet(_ win: AXUIElement, _ pos: CGPoint, _ size: CGSize? = nil) {
