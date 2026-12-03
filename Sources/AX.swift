@@ -14,14 +14,42 @@ func focusedWindow() -> AXUIElement? {
 
 func windowUnderCursor() -> AXUIElement? {
     let m = NSEvent.mouseLocation
+    let p = CGPoint(x: m.x, y: NSScreen.screens[0].frame.maxY - m.y)   // window server and AX share a top-left origin on the primary screen
+    return windowServerHit(p) ?? axHit(p)
+}
+// the frontmost normal window under p, from the window server, matched to its app's AX window by frame.
+// An AX hit test alone often fails: web views and Electron apps return elements that do not name their window.
+private func windowServerHit(_ p: CGPoint) -> AXUIElement? {
+    let me = ProcessInfo.processInfo.processIdentifier
+    guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+    for w in list {   // front to back
+        guard (w[kCGWindowLayer as String] as? Int) == 0, (w[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+              let pid = w[kCGWindowOwnerPID as String] as? pid_t, pid != me,
+              let b = w[kCGWindowBounds as String] as? NSDictionary, let r = CGRect(dictionaryRepresentation: b), r.contains(p) else { continue }
+        var ref: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &ref) == .success,
+              let wins = ref as? [AXUIElement] else { return nil }
+        let best = wins.compactMap { win in
+            axFrame(win).map { f in (win, abs(f.0.x - r.minX) + abs(f.0.y - r.minY) + abs(f.1.width - r.width) + abs(f.1.height - r.height)) }
+        }.min { $0.1 < $1.1 }
+        return best.flatMap { $0.1 < 40 ? $0.0 : nil }   // no AX window with that frame: let the hit test try
+    }
+    return nil
+}
+private func axHit(_ p: CGPoint) -> AXUIElement? {
     var hit: AXUIElement?
-    guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(m.x), Float(NSScreen.screens[0].frame.maxY - m.y), &hit) == .success,
-          let el = hit else { return nil }
-    var win: CFTypeRef?
-    if AXUIElementCopyAttributeValue(el, kAXWindowAttribute as CFString, &win) == .success, let w = win { return (w as! AXUIElement) }
-    var role: CFTypeRef?
-    AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &role)
-    return (role as? String) == kAXWindowRole ? el : nil   // the hit was the window itself
+    guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit) == .success, var el = hit else { return nil }
+    for _ in 0..<64 {   // walk up to the window when the element does not name it
+        var role: CFTypeRef?
+        AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &role)
+        if (role as? String) == kAXWindowRole { return el }
+        var win: CFTypeRef?
+        if AXUIElementCopyAttributeValue(el, kAXWindowAttribute as CFString, &win) == .success, let w = win { return (w as! AXUIElement) }
+        var parent: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXParentAttribute as CFString, &parent) == .success, let up = parent else { return nil }
+        el = up as! AXUIElement
+    }
+    return nil
 }
 
 func pickTarget() -> AXUIElement? { (defaults.bool(forKey: "underCursor") ? windowUnderCursor() : nil) ?? focusedWindow() }
