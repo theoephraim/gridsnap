@@ -56,7 +56,7 @@ You can apply a preset in three ways:
 - Choose it from the Presets menu in the GridSnap menu.
 - Open the grid and press a number key from 1 to 9. If the preset list is shown under the cells, you can also click the preset there.
 
-To use a different key on the grid, click the preset's **Grid key** in Settings and press a key without modifiers, such as Space. That key then applies the preset instead of its number. Press ⌫ while setting it to go back to the number. Esc, Return, Tab and the arrow keys cannot be grid keys.
+To use a different key on the grid, click the preset's **Grid key** in Settings and press a key, such as Space. You can hold modifiers too, so A and ⇧A can apply different presets. That key then applies the preset instead of its number. Press ⌫ while setting it to go back to the number. Esc, Return, Tab and the arrow keys cannot be grid keys, with or without modifiers.
 
 ## Undo a snap
 

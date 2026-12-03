@@ -58,10 +58,10 @@ final class PresetTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         case "n":   // the key that applies the preset on the grid: its own, else its number
             let b = ShortcutButton.make(p.gridKey, clearable: true)
             b.bare = true; b.emptyTitle = row < 9 ? "\(row + 1)" : "None"; b.refresh()
-            b.toolTip = "Press this key on the grid to apply the preset. Click, then type a key. ⌫ goes back to the preset's number."
+            b.toolTip = "Press this key on the grid to apply the preset. Click, then type a key, with modifiers if you like. ⌫ goes back to the preset's number."
             b.controlSize = .small; b.font = .systemFont(ofSize: NSFont.smallSystemFontSize); b.bezelStyle = .inline
             b.onChange = { [unowned b] in
-                if let c = b.combo, let why = gridKeyConflict(c.code, excluding: row) { alert(why); b.combo = p.gridKey; return }
+                if let c = b.combo, let why = gridKeyConflict(c.code, c.mods, excluding: row) { alert(why); b.combo = p.gridKey; return }
                 presets[row].gridKey = b.combo
             }
             return b

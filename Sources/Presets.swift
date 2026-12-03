@@ -3,24 +3,25 @@ import Carbon
 
 struct Preset: Codable {
     var name: String; var x, y, w, h: Double; var keyCode, keyMods: Int?; var keyLabel: String?
-    var gridKeyCode: Int?; var gridKeyLabel: String?   // a bare key that applies the preset while the grid is open; none means its number
+    var gridKeyCode, gridKeyMods: Int?; var gridKeyLabel: String?   // a key, with or without modifiers, that applies the preset while the grid is open; none means its number
     var rect: NSRect { NSRect(x: x, y: y, width: w, height: h) }
     var combo: (code: Int, mods: Int, label: String)? {
         get { if let c = keyCode, let m = keyMods, let l = keyLabel { (c, m, l) } else { nil } }
         set { keyCode = newValue?.code; keyMods = newValue?.mods; keyLabel = newValue?.label }
     }
     var gridKey: (code: Int, mods: Int, label: String)? {
-        get { if let c = gridKeyCode, let l = gridKeyLabel { (c, 0, l) } else { nil } }
-        set { gridKeyCode = newValue?.code; gridKeyLabel = newValue?.label }
+        get { if let c = gridKeyCode, let l = gridKeyLabel { (c, gridKeyMods ?? 0, l) } else { nil } }
+        set { gridKeyCode = newValue?.code; gridKeyMods = newValue?.mods; gridKeyLabel = newValue?.label }
     }
 }
-// keys the grid already uses: esc, return, keypad enter, tab, the arrows
+// keys the grid already uses, with any modifiers: esc, return, keypad enter, tab, the arrows
 let reservedGridKeys: Set<Int> = [kVK_Escape, kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab, kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow]
-// the preset that a bare key applies on the grid: its own grid key first, else presets 1 to 9 by number unless they have a grid key of their own
-func presetIndex(forGridKey code: Int) -> Int? {
+// the preset that a key applies on the grid: a grid key with exactly these modifiers first,
+// else presets 1 to 9 by number (with or without shift) unless they have a grid key of their own
+func presetIndex(forGridKey code: Int, mods: Int) -> Int? {
     let list = presets
-    if let i = list.firstIndex(where: { $0.gridKeyCode == code }) { return i }
-    guard let n = presetKeys.lazy.compactMap({ $0.firstIndex(of: code) }).first, n < list.count, list[n].gridKeyCode == nil else { return nil }
+    if let i = list.firstIndex(where: { $0.gridKeyCode == code && ($0.gridKeyMods ?? 0) == mods }) { return i }
+    guard mods & ~shiftKey == 0, let n = presetKeys.lazy.compactMap({ $0.firstIndex(of: code) }).first, n < list.count, list[n].gridKeyCode == nil else { return nil }
     return n
 }
 func gridKeyTitle(_ i: Int) -> String? {   // what the grid's keycap and Settings show for preset i
@@ -29,9 +30,9 @@ func gridKeyTitle(_ i: Int) -> String? {   // what the grid's keycap and Setting
     if let k = list[i].gridKey { return ShortcutButton.display(k) }
     return i < 9 ? "\(i + 1)" : nil
 }
-func gridKeyConflict(_ code: Int, excluding row: Int) -> String? {
+func gridKeyConflict(_ code: Int, _ mods: Int, excluding row: Int) -> String? {
     if reservedGridKeys.contains(code) { return "The grid already uses that key." }
-    if let i = presetIndex(forGridKey: code), i != row { return "That key is used by “\(presets[i].name)”." }
+    if let i = presetIndex(forGridKey: code, mods: mods), i != row { return "That key is used by “\(presets[i].name)”." }
     return nil
 }
 func movePreset(_ from: Int, to row: Int) {

@@ -158,7 +158,7 @@ final class GridView: NSView {
             hand(to: g); g.keyDown(with: e); return
         }
         let shift = e.modifierFlags.contains(.shift)
-        if e.modifierFlags.intersection([.command, .control, .option]).isEmpty, let i = presetIndex(forGridKey: Int(e.keyCode)) {
+        if let i = presetIndex(forGridKey: Int(e.keyCode), mods: ShortcutButton.carbonMods(e.modifierFlags)) {
             commitGrid(preset: presets[i], on: screen)
             return
         }

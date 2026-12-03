@@ -31,13 +31,18 @@ final class ShortcutButton: NSButton {
         if clearable { b.toolTip = "Click, then type a shortcut. ⌫ removes it." }
         return b
     }
+    static func carbonMods(_ flags: NSEvent.ModifierFlags) -> Int {
+        var mods = 0
+        for (flag, mod) in [(NSEvent.ModifierFlags.control, controlKey), (.option, optionKey), (.shift, shiftKey), (.command, cmdKey)] where flags.contains(flag) { mods |= mod }
+        return mods
+    }
+    // bare: a grid key, which may have modifiers or none; otherwise a global shortcut, which needs at least one
     static func combo(from e: NSEvent, bare: Bool = false) -> (code: Int, mods: Int, label: String)? {
         let f = e.modifierFlags.intersection([.command, .option, .control, .shift])
-        guard e.keyCode != 53, f.isEmpty == bare else { return nil }   // esc, or the wrong kind of key, keeps the old one
-        if bare, Int(e.keyCode) == kVK_Delete { return nil }   // ⌫ clears instead
-        if bare { return (Int(e.keyCode), 0, e.charactersIgnoringModifiers?.uppercased() ?? "?") }
-        var mods = 0
-        for (flag, mod) in [(NSEvent.ModifierFlags.control, controlKey), (.option, optionKey), (.shift, shiftKey), (.command, cmdKey)] where f.contains(flag) { mods |= mod }
+        guard e.keyCode != 53, bare || !f.isEmpty else { return nil }   // esc, or a bare key for a global shortcut, keeps the old one
+        let mods = carbonMods(f)
+        if bare, Int(e.keyCode) == kVK_Delete, mods == 0 { return nil }   // a plain ⌫ clears instead
+        if bare { return (Int(e.keyCode), mods, symbols(mods) + (e.characters(byApplyingModifiers: [])?.uppercased() ?? "?")) }   // ⇧1, not ⇧!
         return (Int(e.keyCode), mods, symbols(mods) + (e.charactersIgnoringModifiers?.uppercased() ?? "?"))
     }
     static weak var active: ShortcutButton?   // only one recorder listens at a time
@@ -53,7 +58,7 @@ final class ShortcutButton: NSButton {
             guard let self else { return e }
             if let m = self.monitor { NSEvent.removeMonitor(m); self.monitor = nil }
             if let c = Self.combo(from: e, bare: self.bare) { self.combo = c; self.onChange?() }
-            else if self.clearable, Int(e.keyCode) == kVK_Delete { self.combo = nil; self.onChange?() }
+            else if self.clearable, Int(e.keyCode) == kVK_Delete, e.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty { self.combo = nil; self.onChange?() }
             else { self.refresh() }
             registerAll()
             return nil
