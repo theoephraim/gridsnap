@@ -152,6 +152,11 @@ final class GridView: NSView {
     override func keyDown(with e: NSEvent) {
         guard gridActive else { return }
         if e.keyCode == 53 { cancelGrid(); return }   // esc, also mid-drag
+        // with "display under the pointer", a key acts on the display the pointer is on now, which may have changed since the grid opened
+        if defaults.bool(forKey: "pointerScreen"), dragging == nil,
+           let g = grids.first(where: { $0 !== self && NSMouseInRect(NSEvent.mouseLocation, $0.screen.frame, false) }) {
+            hand(to: g); g.keyDown(with: e); return
+        }
         let shift = e.modifierFlags.contains(.shift)
         if e.modifierFlags.intersection([.command, .control, .option]).isEmpty, let i = presetIndex(forGridKey: Int(e.keyCode)) {
             commitGrid(preset: presets[i], on: screen)
@@ -170,7 +175,9 @@ final class GridView: NSView {
     }
     func focus(_ by: Int) {   // tab moves the selection and the keyboard to the next display's grid; not mid-drag
         guard dragging == nil, let i = grids.firstIndex(where: { $0 === self }) else { return }
-        let g = grids[(i + by + grids.count) % grids.count]
+        hand(to: grids[(i + by + grids.count) % grids.count])
+    }
+    func hand(to g: GridView) {   // the selection, and the keyboard with it, move to g's display
         if g !== self, let src = selected, src !== g { g.start = src.start; g.end = src.end; g.claim(); g.needsDisplay = true; preview() }
         g.panel.makeKey(); g.panel.makeFirstResponder(g)
     }
