@@ -1,5 +1,13 @@
 # GridSnap
 
+> **About this fork.** This is a personal fork of [konieczkow/gridsnap](https://github.com/konieczkow/gridsnap), on the `grid-keys` branch. It adds:
+>
+> - a **Grid key** per preset in Settings, which can be a plain key (such as Space) or a combo (such as ⇧A)
+> - a **Use the display under the pointer** setting: preset shortcuts and grid keys move the window to the display the pointer is on when you press the key
+> - a more reliable **Window under cursor** target
+>
+> To install it on a Mac, see [Build this fork on a new Mac](docs/development.md#build-this-fork-on-a-new-mac).
+
 GridSnap is an open source alternative to [Divvy](https://mizage.com/divvy/) for macOS. You press a shortcut, a grid appears, and you drag across the cells you want. The window then snaps to that area. You can save an area as a preset and apply it later with one keystroke.
 
 ![Pressing the shortcut and dragging on the grid to snap a window, snapping a second window beside it, applying a preset with a number key and undoing it, then snapping in three other themes](docs/demo.gif)

@@ -25,6 +25,28 @@ To avoid this, create a self-signed certificate once:
 
 The build script finds this certificate and signs the app with it. To sign with another identity, run `CODESIGN_IDENTITY="name" ./build.sh`.
 
+## Build this fork on a new Mac
+
+1. Install Xcode with the macOS 26 SDK or later, and accept its license once. Use the full path, because plain `xcodebuild` fails when the active developer directory is the Command Line Tools:
+
+   ```sh
+   sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
+   ```
+
+2. Create the `GridSnap Dev` certificate (see above) so the Accessibility permission survives rebuilds. Doing this before the first build means you only grant the permission once.
+3. Clone and install. `DEVELOPER_DIR` makes the build use Xcode's SDK without changing `xcode-select`:
+
+   ```sh
+   git clone git@github.com:theoephraim/gridsnap.git
+   cd gridsnap
+   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer ./build.sh install
+   open /Applications/GridSnap.app
+   ```
+
+4. Turn on GridSnap in System Settings › Privacy & Security › Accessibility.
+
+To pick up changes from the original project, run `git fetch upstream && git merge upstream/master`, then build again.
+
 ## Source files
 
 All the code is in `Sources/`:
