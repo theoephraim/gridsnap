@@ -25,7 +25,7 @@ With the grid open, you can use these keys:
 | Shift+← or Shift+↓ | Make the selection smaller |
 | Return | Snap the window to the selection |
 | Tab | Move the selection to the next display |
-| 1 to 9 | Apply a [preset](#presets) |
+| 1 to 9, or a preset's grid key | Apply a [preset](#presets) |
 | Esc | Cancel |
 
 The selection starts on the cells that the window covers now. If you press Return without changing the selection, the window aligns to the grid.
@@ -54,6 +54,8 @@ You can apply a preset in three ways:
 - Choose it from the Presets menu in the GridSnap menu.
 - Open the grid and press a number key from 1 to 9. If the preset list is shown under the cells, you can also click the preset there.
 
+To use a different key on the grid, click the preset's **Grid key** in Settings and press a key without modifiers, such as Space. That key then applies the preset instead of its number. Press ⌫ while setting it to go back to the number. Esc, Return, Tab and the arrow keys cannot be grid keys.
+
 ## Undo a snap
 
 Press ⌃⌥Z to put the window back where it was before the last snap. Press ⌃⌥Z again to redo the snap.
@@ -72,4 +74,4 @@ To open Settings, click the GridSnap icon in the menu bar and choose **Settings�
 | Theme | The colours and shapes of the panel. [Themes](themes.md) explains how to make your own. |
 | Show | Whether the panel shows the app's icon and name above the cells, the preset list under them, and the wider gaps that mark the halves, thirds and quarters |
 | Target | Whether GridSnap moves the focused window or the window under the cursor |
-| Presets | Your presets. You can change a preset's name and shortcut in the table. To remove a preset, select it and click **−**. |
+| Presets | Your presets. You can change a preset's grid key, name and shortcut in the table. To remove a preset, select it and click **−**. |

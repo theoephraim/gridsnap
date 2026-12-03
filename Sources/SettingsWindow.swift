@@ -55,9 +55,16 @@ final class PresetTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
             let f = NSTextField(string: p.name)
             f.isBordered = false; f.drawsBackground = false; f.cell?.sendsActionOnEndEditing = true
             f.target = self; f.action = #selector(rename); return f
-        case "n":
-            let f = NSTextField(labelWithString: row < 9 ? "\(row + 1)" : "")
-            f.alignment = .center; f.textColor = .secondaryLabelColor; return f
+        case "n":   // the key that applies the preset on the grid: its own, else its number
+            let b = ShortcutButton.make(p.gridKey, clearable: true)
+            b.bare = true; b.emptyTitle = row < 9 ? "\(row + 1)" : "None"; b.refresh()
+            b.toolTip = "Press this key on the grid to apply the preset. Click, then type a key. ⌫ goes back to the preset's number."
+            b.controlSize = .small; b.font = .systemFont(ofSize: NSFont.smallSystemFontSize); b.bezelStyle = .inline
+            b.onChange = { [unowned b] in
+                if let c = b.combo, let why = gridKeyConflict(c.code, excluding: row) { alert(why); b.combo = p.gridKey; return }
+                presets[row].gridKey = b.combo
+            }
+            return b
         case "key":
             let b = ShortcutButton.make(p.combo, clearable: true)
             b.controlSize = .small; b.font = .systemFont(ofSize: NSFont.smallSystemFontSize); b.bezelStyle = .inline
@@ -87,9 +94,9 @@ final class PresetTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 let tableSource = PresetTable()
 let presetTable: NSTableView = {
     let t = NSTableView()
-    for (id, title, w) in [("n", "#", 16), ("name", "Name", 122), ("region", "Region", 125), ("key", "Shortcut", 92)] as [(String, String, CGFloat)] {
+    for (id, title, w) in [("n", "Grid key", 62), ("name", "Name", 110), ("region", "Region", 105), ("key", "Shortcut", 88)] as [(String, String, CGFloat)] {
         let c = NSTableColumn(identifier: .init(id)); c.title = title; c.width = w; t.addTableColumn(c)
-        if id == "n" { c.minWidth = w; c.maxWidth = w; c.headerToolTip = "Press this number on the grid to apply the preset. Drag rows to reorder." }
+        if id == "n" { c.minWidth = w; c.headerToolTip = "Press this key on the grid to apply the preset. Without one, presets 1 to 9 use their number. Drag rows to reorder." }
     }
     t.registerForDraggedTypes([.string])
     t.dataSource = tableSource; t.delegate = tableSource; t.rowHeight = 26

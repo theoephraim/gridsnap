@@ -153,9 +153,8 @@ final class GridView: NSView {
         guard gridActive else { return }
         if e.keyCode == 53 { cancelGrid(); return }   // esc, also mid-drag
         let shift = e.modifierFlags.contains(.shift)
-        if e.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-           let i = presetKeys.lazy.compactMap({ $0.firstIndex(of: Int(e.keyCode)) }).first {
-            if i < presets.count { commitGrid(preset: presets[i], on: screen) }
+        if e.modifierFlags.intersection([.command, .control, .option]).isEmpty, let i = presetIndex(forGridKey: Int(e.keyCode)) {
+            commitGrid(preset: presets[i], on: screen)
             return
         }
         switch e.specialKey {
@@ -242,10 +241,10 @@ final class GridView: NSView {
             cells(NSRect(x: s.x.lowerBound, y: s.y.lowerBound, width: s.x.count, height: s.y.count), pending ? look.pending : look.selection)
         }
         for (i, p) in list.enumerated() {
-            let r = entryRect(i), cap = NSRect(x: r.minX + 2, y: r.midY - 8, width: 16, height: 16)
+            let n = NSAttributedString(string: gridKeyTitle(i) ?? "", attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold), .foregroundColor: ink(look.keycap)])
+            let r = entryRect(i), cap = NSRect(x: r.minX + 2, y: r.midY - 8, width: max(16, n.size().width + 8), height: 16)   // wider for a key like Space
             if pressed == i { paint(box(r, look.preset), look.preset) }
             paint(box(cap, look.keycap), look.keycap)
-            let n = NSAttributedString(string: "\(i + 1)", attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold), .foregroundColor: ink(look.keycap)])
             n.draw(at: NSPoint(x: cap.midX - n.size().width / 2, y: cap.midY - n.size().height / 2))
             (p.name as NSString).draw(in: NSRect(x: cap.maxX + 6, y: r.minY + 2, width: r.maxX - cap.maxX - 12, height: 15),
                                       withAttributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: ink(look.preset), .paragraphStyle: style])
